@@ -48,19 +48,28 @@ class VideoSprite extends FlxSpriteGroup {
 		// callbacks
 		if(!shouldLoop) videoSprite.bitmap.onEndReached.add(finishVideo);
 
+		videoSprite.bitmap.onEncounteredError.add(function(msg:String)
+		{
+			trace('Video Error: $msg');
+			finishVideo();
+		});
+
 		videoSprite.bitmap.onFormatSetup.add(function()
 		{
-			/*
-			#if hxvlc
-			var wd:Int = videoSprite.bitmap.formatWidth;
-			var hg:Int = videoSprite.bitmap.formatHeight;
-			trace('Video Resolution: ${wd}x${hg}');
-			videoSprite.scale.set(FlxG.width / wd, FlxG.height / hg);
-			#end
-			*/
-			videoSprite.setGraphicSize(FlxG.width);
-			videoSprite.updateHitbox();
-			videoSprite.screenCenter();
+			if (videoSprite.bitmap != null && videoSprite.bitmap.bitmapData != null)
+			{
+				final bw:Int = videoSprite.bitmap.bitmapData.width;
+				final bh:Int = videoSprite.bitmap.bitmapData.height;
+				if (Math.abs((FlxG.width / FlxG.height) - (bw / bh)) < 0.04)
+					videoSprite.setGraphicSize(FlxG.width + 2, FlxG.height + 2);
+				else
+				{
+					final fitScale:Float = Math.min(FlxG.width / bw, FlxG.height / bh);
+					videoSprite.setGraphicSize(bw * fitScale, bh * fitScale);
+				}
+				videoSprite.updateHitbox();
+				videoSprite.screenCenter();
+			}
 		});
 
 		// start video and adjust resolution to screen size
@@ -73,11 +82,21 @@ class VideoSprite extends FlxSpriteGroup {
 		if(alreadyDestroyed)
 			return;
 
+		alreadyDestroyed = true;
+
 		trace('Video destroyed');
 		if(cover != null)
 		{
 			remove(cover);
 			cover.destroy();
+		}
+
+		if(videoSprite != null)
+		{
+			videoSprite.stop();
+			remove(videoSprite);
+			videoSprite.destroy();
+			videoSprite = null;
 		}
 		
 		finishCallback = null;
@@ -92,7 +111,6 @@ class VideoSprite extends FlxSpriteGroup {
 				FlxG.state.subState.remove(this);
 		}
 		super.destroy();
-		alreadyDestroyed = true;
 	}
 	function finishVideo()
 	{
@@ -121,9 +139,11 @@ class VideoSprite extends FlxSpriteGroup {
 
 			if(holdingTime >= _timeToSkip)
 			{
-				if(onSkip != null) onSkip();
+				var skipCb = onSkip;
 				finishCallback = null;
-				videoSprite.bitmap.onEndReached.dispatch();
+				onSkip = null;
+				destroy();
+				if(skipCb != null) skipCb();
 				trace('Skipped video');
 				return;
 			}
