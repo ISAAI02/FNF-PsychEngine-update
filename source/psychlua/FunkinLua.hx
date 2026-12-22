@@ -1567,6 +1567,32 @@ class FunkinLua {
 		ShaderFunctions.implement(this);
 		DeprecatedFunctions.implement(this);
 
+		#if (cpp && CPPIA_ALLOWED)
+		Lua_helper.add_callback(lua, "loadCppia", function(path:String):Bool {
+			return backend.CppiaLoader.load(path);
+		});
+		Lua_helper.add_callback(lua, "createCppia", function(tag:String, className:String, ?args:Dynamic):Bool {
+			var callArgs:Array<Dynamic> = (args != null && Std.isOfType(args, Array)) ? cast args : null;
+			return backend.CppiaLoader.create(tag, className, callArgs) != null;
+		});
+		Lua_helper.add_callback(lua, "addCppia", function(tag:String):Bool {
+			return backend.CppiaLoader.addToState(tag);
+		});
+		Lua_helper.add_callback(lua, "callCppia", function(tag:String, funcName:String, ?args:Dynamic):Dynamic {
+			var callArgs:Array<Dynamic> = (args != null && Std.isOfType(args, Array)) ? cast args : null;
+			var res:Dynamic = backend.CppiaLoader.call(tag, funcName, callArgs);
+			if (res == null) return null;
+			return switch (Type.typeof(res)) {
+				case TNull, TInt, TFloat, TBool: res;
+				case TClass(c) if (c == String || c == Array): res;
+				default: null;
+			};
+		});
+		Lua_helper.add_callback(lua, "removeCppia", function(tag:String):Bool {
+			return backend.CppiaLoader.removeInstance(tag);
+		});
+		#end
+
 		for (name => func in customFunctions)
 		{
 			if(func != null)

@@ -216,6 +216,28 @@ class HScript extends Iris
 			return LuaUtils.getModSetting(saveTag, modName);
 		});
 
+		#if (cpp && CPPIA_ALLOWED)
+		set('CppiaLoader', backend.CppiaLoader);
+		set('loadCppia', function(path:String):Bool {
+			return backend.CppiaLoader.load(path);
+		});
+		set('createCppia', function(tag:String, className:String, ?args:Array<Dynamic>):Dynamic {
+			return backend.CppiaLoader.create(tag, className, args);
+		});
+		set('getCppia', function(tag:String):Dynamic {
+			return backend.CppiaLoader.get(tag);
+		});
+		set('addCppia', function(tag:String):Bool {
+			return backend.CppiaLoader.addToState(tag);
+		});
+		set('callCppia', function(tag:String, funcName:String, ?args:Array<Dynamic>):Dynamic {
+			return backend.CppiaLoader.call(tag, funcName, args);
+		});
+		set('removeCppia', function(tag:String):Bool {
+			return backend.CppiaLoader.removeInstance(tag);
+		});
+		#end
+
 		// Keyboard & Gamepads
 		set('keyboardJustPressed', function(name:String) return Reflect.getProperty(FlxG.keys.justPressed, name));
 		set('keyboardPressed', function(name:String) return Reflect.getProperty(FlxG.keys.pressed, name));

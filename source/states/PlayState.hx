@@ -3189,6 +3189,10 @@ class PlayState extends MusicBeatState
 		#end
 		stagesFunc(function(stage:BaseStage) stage.destroy());
 
+		#if (cpp && CPPIA_ALLOWED)
+		backend.CppiaLoader.clearInstances();
+		#end
+
 		#if VIDEOS_ALLOWED
 		if(videoCutscene != null)
 		{
