@@ -166,11 +166,20 @@ class CtxRenderer {
 			}
 		}
 
-		queue.nullSort((a, b) -> return b.zIndex - a.zIndex);
+		queue.sort((a, b) -> {
+			if (a == null && b == null) return 0;
+			if (a == null) return 1;
+			if (b == null) return -1;
+			return b.zIndex - a.zIndex;
+		});
 
 		var i = 0;
 		while (i < count) {
 			var item = queue[i];
+			if (item == null || item.cameras == null) {
+				i++;
+				continue;
+			}
 			for (camera in item.cameras) {
 				var dc = camera.startTrianglesBatch(item.graphic, item.antialiasing, item.isColored, item.blend, item.hasColorOffsets, item.shader);
 				@:privateAccess final cameraBounds = camera._bounds.set(camera.viewMarginLeft, camera.viewMarginTop, camera.viewWidth, camera.viewHeight);

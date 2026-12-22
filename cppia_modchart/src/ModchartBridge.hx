@@ -1,9 +1,11 @@
 import backend.Conductor;
 import flixel.FlxBasic;
 import flixel.tweens.FlxEase;
+import flixel.util.FlxColor;
 import modchart.Config;
 import modchart.Manager;
 import modchart.backend.graphics.ModchartStorage;
+import modchart.backend.standalone.Adapter;
 import modchart.engine.PlayField;
 import psychlua.LuaUtils;
 import states.PlayState;
@@ -17,6 +19,8 @@ import states.PlayState;
 class ModchartBridge extends FlxBasic
 {
 	public var manager:Manager;
+	private var _camerasSynced:Bool = false;
+	private var _reportedError:Bool = false;
 
 	public function new()
 	{
@@ -26,19 +30,78 @@ class ModchartBridge extends FlxBasic
 		manager = new Manager();
 	}
 
+	private function reportError(stage:String, err:Dynamic):Void
+	{
+		if (_reportedError)
+			return;
+		_reportedError = true;
+		var msg:String = '[ModchartBridge $stage] ' + Std.string(err);
+		trace(msg);
+		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
+		if (PlayState.instance != null)
+		{
+			try
+			{
+				PlayState.instance.addTextToDebug(msg, FlxColor.RED);
+			}
+			catch (_:Dynamic) {}
+		}
+		#end
+	}
+
+	private function syncCameras():Void
+	{
+		if (Adapter.instance == null)
+			return;
+		var cams = Adapter.instance.getArrowCamera();
+		if (cams == null || cams.length == 0)
+			return;
+		cameras = cams;
+		if (manager != null && manager.playfields != null)
+		{
+			for (pf in manager.playfields)
+			{
+				if (pf != null)
+					pf.cameras = cams;
+			}
+		}
+	}
+
 	override public function update(elapsed:Float):Void
 	{
 		super.update(elapsed);
-		if (manager != null)
-			manager.update(elapsed);
-		ModchartStorage.prune(elapsed);
+		try
+		{
+			if (manager != null)
+				manager.update(elapsed);
+			ModchartStorage.prune(elapsed);
+		}
+		catch (e:Dynamic)
+		{
+			reportError('update', e);
+		}
 	}
 
 	override public function draw():Void
 	{
 		super.draw();
-		if (manager != null)
+		if (manager == null)
+			return;
+		if (PlayState.instance == null || PlayState.instance.strumLineNotes == null || PlayState.instance.strumLineNotes.length == 0)
+			return;
+		try
+		{
+			if (!_camerasSynced)
+			{
+				syncCameras();
+				_camerasSynced = true;
+			}
 			manager.draw();
+		}
+		catch (e:Dynamic)
+		{
+			reportError('draw', e);
+		}
 	}
 
 	private static function resolveModifierName(name:String):String

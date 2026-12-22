@@ -32,7 +32,7 @@ class ModchartStorage
 	{
 		if (obj == null) return 0.0;
 		var v:Null<Float> = zMap.get(obj);
-		return v != null ? v : 0.0;
+		return (v == null || Math.isNaN(v)) ? 0.0 : v;
 	}
 
 	public static inline function setZ(obj:FlxBasic, value:Float):Void
@@ -44,20 +44,20 @@ class ModchartStorage
 	public static function getVisibility(obj:FlxObject):Bool
 	{
 		if (obj == null) return false;
-		var orig:Null<Bool> = visMap.get(obj);
-		if (orig == null)
+		if (!visMap.exists(obj))
 		{
-			orig = obj.visible;
-			visMap.set(obj, orig);
+			visMap.set(obj, true);
+			@:bypassAccessor obj.visible = false;
+			return true;
 		}
-		else if (obj.visible)
+		var orig:Null<Bool> = visMap.get(obj);
+		if (obj.visible)
 		{
-			// Script or gameplay toggled visibility back to true
 			orig = true;
 			visMap.set(obj, true);
 		}
 		@:bypassAccessor obj.visible = false;
-		return orig;
+		return orig != null ? orig : true;
 	}
 
 	/**
@@ -170,26 +170,26 @@ class ModchartStorage
 		if (!cameraBounds.overlaps(_tmpBounds))
 		{
 			dc.vertices.splice(dc.vertices.length - verticesLength, verticesLength);
+			position.putWeak();
+			cameraBounds.putWeak();
+			return;
 		}
-		else
+		var uvtDataLength:Int = uvtData.length;
+		for (k in 0...uvtDataLength)
+			dc.uvtData[prevUVTDataLength + k] = uvtData[k];
+
+		for (k in 0...indicesLength)
+			dc.indices[prevIndicesLength + k] = indices[k] + prevNumberOfVertices;
+
+		if (dc.colored)
 		{
-			var uvtDataLength:Int = uvtData.length;
-			for (k in 0...uvtDataLength)
-				dc.uvtData[prevUVTDataLength + k] = uvtData[k];
-
-			for (k in 0...indicesLength)
-				dc.indices[prevIndicesLength + k] = indices[k] + prevNumberOfVertices;
-
-			if (dc.colored)
-			{
-				for (k in 0...numberOfVertices)
-					dc.colors[prevColorsLength + k] = 0;
-				dc.colorsPosition += numberOfVertices;
-			}
-
-			dc.verticesPosition += verticesLength;
-			dc.indicesPosition += indicesLength;
+			for (k in 0...numberOfVertices)
+				dc.colors[prevColorsLength + k] = 0;
+			dc.colorsPosition += numberOfVertices;
 		}
+
+		dc.verticesPosition += verticesLength;
+		dc.indicesPosition += indicesLength;
 
 		position.putWeak();
 		cameraBounds.putWeak();
