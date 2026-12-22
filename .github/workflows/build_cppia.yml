@@ -60,6 +60,8 @@ jobs:
           rm -f cppia_modchart/deps/FunkinModchart/modchart/backend/graphics/renderers/ArrowRenderer.hx
           rm -f cppia_modchart/deps/FunkinModchart/modchart/backend/graphics/renderers/HoldRenderer.hx
           rm -f cppia_modchart/deps/FunkinModchart/modchart/engine/PlayField.hx
+          cp -f cppia_modchart/deps/FunkinModchart/modchart/import.hx cppia_modchart/src/modchart/import.hx
+          cp -f cppia_modchart/deps/FunkinModchart/modchart/backend/graphics/import.hx cppia_modchart/src/modchart/backend/graphics/import.hx
 
       - name: Fetch export_classes.info
         env:
