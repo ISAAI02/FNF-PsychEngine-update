@@ -24,6 +24,7 @@ class CtxRenderer {
 
 	var queue:Vector<DrawCommand>;
 	var count:Int = 0;
+	public var lastDrawCount:Int = 0;
 
 	public function alloc(n:Int) {
 		queue = new Vector<DrawCommand>(n);
@@ -194,6 +195,7 @@ class CtxRenderer {
 			}
 			i++;
 		}
+		lastDrawCount = count;
 	}
 
 	public function append(dc:DrawCommand) {

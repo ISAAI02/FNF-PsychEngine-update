@@ -21,6 +21,7 @@ class ModchartBridge extends FlxBasic
 	public var manager:Manager;
 	private var _camerasSynced:Bool = false;
 	private var _reportedError:Bool = false;
+	private var _loggedFirstDraw:Bool = false;
 
 	public function new()
 	{
@@ -97,6 +98,20 @@ class ModchartBridge extends FlxBasic
 				_camerasSynced = true;
 			}
 			manager.draw();
+			if (!_loggedFirstDraw)
+			{
+				_loggedFirstDraw = true;
+				var strums:Int = PlayState.instance.strumLineNotes.length;
+				var notes:Int = PlayState.instance.notes != null ? PlayState.instance.notes.length : 0;
+				@:privateAccess
+				var drawCmds:Int = manager.renderer != null ? manager.renderer.lastDrawCount : -1;
+				var camName:String = (cameras != null && cameras.length > 0 && cameras[0] == PlayState.instance.camHUD) ? 'camHUD' : (cameras != null && cameras.length > 0 ? 'other' : 'none');
+				var msg:String = '[ModchartBridge draw OK] strums=$strums notes=$notes cmds=$drawCmds cam=$camName err=none';
+				trace(msg);
+				#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
+				try { PlayState.instance.addTextToDebug(msg, FlxColor.CYAN); } catch (_:Dynamic) {}
+				#end
+			}
 		}
 		catch (e:Dynamic)
 		{
