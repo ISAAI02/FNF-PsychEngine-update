@@ -1,0 +1,24 @@
+-cp src
+-cp deps/FunkinModchart
+-cp ../source
+-lib lime
+-lib openfl
+-lib flixel
+-lib flixel-addons
+-lib hscript-iris
+-lib tjson
+-lib flxanimate
+-lib linc_luajit
+--macro allowPackage('flash')
+-D MODS_ALLOWED
+-D LUA_ALLOWED
+-D HSCRIPT_ALLOWED
+-D CPPIA_ALLOWED
+-D FM_ENGINE=PSYCH
+-D FM_ENGINE_VERSION=1.0
+-D dll_import=export_classes.info
+-D cppia
+--macro modchart.backend.macros.Macro.includeFiles()
+-main CppiaEntry
+ModchartBridge
+-cppia FunkinModchart.cppia

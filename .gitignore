@@ -26,3 +26,6 @@ vs_Community.exe
 art/build_html.bat
 art/build_html-debug.bat
 export_classes.info
+cppia_modchart/deps/
+cppia_modchart/export_classes.info
+cppia_modchart/*.cppia

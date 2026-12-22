@@ -3,10 +3,18 @@ name: Build CPPIA Plugin
 on:
   workflow_dispatch:
     inputs:
-      hxml_file:
-        description: 'HXML file inside cppia_template/'
+      plugin:
+        description: 'CPPIA plugin target to compile'
         required: false
-        default: 'build_test.hxml'
+        default: 'modchart'
+        type: choice
+        options:
+          - modchart
+          - test
+      hxml_file:
+        description: 'Optional override HXML file inside selected folder'
+        required: false
+        default: ''
         type: string
 
 permissions:
@@ -41,31 +49,63 @@ jobs:
           haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 768740a56b26aa0c072720e0d1236b94afe68e3e --quiet
           haxelib git linc_luajit https://github.com/superpowers04/linc_luajit 1906c4a96f6bb6df66562b3f24c62f4c5bba14a7 --quiet
 
+      - name: Checkout FunkinModchart (pinned v1.2.5)
+        if: ${{ (inputs.plugin || 'modchart') == 'modchart' }}
+        run: |
+          rm -rf cppia_modchart/deps/FunkinModchart
+          mkdir -p cppia_modchart/deps
+          git clone https://github.com/TheoDevelops/FunkinModchart.git cppia_modchart/deps/FunkinModchart
+          git -C cppia_modchart/deps/FunkinModchart checkout f25bad05291666afde690d9285348880f2311781
+
       - name: Fetch export_classes.info
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f cppia_template/export_classes.info ]; then
-            echo "Using cppia_template/export_classes.info from repository."
+          PLUGIN="${{ inputs.plugin || 'modchart' }}"
+          if [ "$PLUGIN" = "modchart" ]; then
+            TARGET_DIR="cppia_modchart"
+          else
+            TARGET_DIR="cppia_template"
+          fi
+          if [ -f "${TARGET_DIR}/export_classes.info" ]; then
+            echo "Using ${TARGET_DIR}/export_classes.info from repository."
           else
             ART_ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=export-classes-info&per_page=5" --jq '[.artifacts[] | select(.expired == false)][0].id')
             if [ -z "$ART_ID" ] || [ "$ART_ID" = "null" ]; then
-              echo "Error: No valid export-classes-info artifact found and cppia_template/export_classes.info does not exist."
+              echo "Error: No valid export-classes-info artifact found and ${TARGET_DIR}/export_classes.info does not exist."
               exit 1
             fi
             echo "Downloading export-classes-info artifact ID: $ART_ID"
             gh api "repos/${{ github.repository }}/actions/artifacts/${ART_ID}/zip" > /tmp/export_classes.zip
-            unzip -o /tmp/export_classes.zip -d cppia_template/
+            unzip -o /tmp/export_classes.zip -d "${TARGET_DIR}/"
           fi
-          ls -lh cppia_template/export_classes.info
+          ls -lh "${TARGET_DIR}/export_classes.info"
 
       - name: Compile CPPIA
-        working-directory: cppia_template
         run: |
-          haxe "${{ inputs.hxml_file || 'build_test.hxml' }}"
-          ls -lh TestPlugin.cppia
+          PLUGIN="${{ inputs.plugin || 'modchart' }}"
+          OVERRIDE_HXML="${{ inputs.hxml_file }}"
+          if [ "$PLUGIN" = "modchart" ]; then
+            DIR="cppia_modchart"
+            HXML="${OVERRIDE_HXML:-build_modchart.hxml}"
+          else
+            DIR="cppia_template"
+            HXML="${OVERRIDE_HXML:-build_test.hxml}"
+          fi
+          echo "Compiling $DIR/$HXML"
+          (cd "$DIR" && haxe "$HXML")
+          ls -lh "$DIR"/*.cppia
+
+      - name: Upload FunkinModchart.cppia
+        if: ${{ (inputs.plugin || 'modchart') == 'modchart' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: funkin-modchart-cppia
+          path: cppia_modchart/FunkinModchart.cppia
+          if-no-files-found: error
 
       - name: Upload TestPlugin.cppia
+        if: ${{ inputs.plugin == 'test' }}
         uses: actions/upload-artifact@v4
         with:
           name: test-plugin-cppia
