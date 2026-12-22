@@ -106,7 +106,7 @@ class ModchartBridge extends FlxBasic
 		if (manager == null || name == null || name.length == 0)
 			return;
 		var pctName:String = resolvePercentName(name);
-		var easeFn = LuaUtils.getFlxEaseByString(easeName != null ? easeName : 'linear');
+		var easeFn = LuaUtils.getTweenEaseByString(easeName != null ? easeName : 'linear');
 		if (easeFn == null)
 			easeFn = FlxEase.linear;
 		var curBeat:Float = getCurrentBeat();
