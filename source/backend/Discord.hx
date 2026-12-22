@@ -41,37 +41,12 @@ class DiscordClient
 		Discord.Shutdown();
 	}
 	
-	private static function onReady(request:cpp.RawConstPointer<DiscordUser>):Void
-	{
-		final user = cast (request[0].username, String);
-		final discriminator = cast (request[0].discriminator, String);
-
-		var message = '(Discord) Connected to User ';
-		if (discriminator != '0') //Old discriminators
-			message += '($user#$discriminator)';
-		else //New Discord IDs/Discriminator system
-			message += '($user)';
-
-		trace(message);
-		changePresence();
-	}
-
-	private static function onError(errorCode:Int, message:cpp.ConstCharStar):Void
-	{
-		trace('Discord: Error ($errorCode: ${cast(message, String)})');
-	}
-
-	private static function onDisconnected(errorCode:Int, message:cpp.ConstCharStar):Void
-	{
-		trace('Discord: Disconnected ($errorCode: ${cast(message, String)})');
-	}
-
 	public static function initialize()
 	{
 		var discordHandlers:DiscordEventHandlers = DiscordEventHandlers.create();
-		discordHandlers.ready = cpp.Function.fromStaticFunction(onReady);
-		discordHandlers.disconnected = cpp.Function.fromStaticFunction(onDisconnected);
-		discordHandlers.errored = cpp.Function.fromStaticFunction(onError);
+		discordHandlers.ready = cpp.Function.fromStaticFunction(DiscordCallbacks.onReady);
+		discordHandlers.disconnected = cpp.Function.fromStaticFunction(DiscordCallbacks.onDisconnected);
+		discordHandlers.errored = cpp.Function.fromStaticFunction(DiscordCallbacks.onError);
 		Discord.Initialize(clientID, cpp.RawPointer.addressOf(discordHandlers), 1, null);
 
 		if(!isInitialized) trace("Discord Client initialized");
@@ -163,6 +138,34 @@ class DiscordClient
 		});
 	}
 	#end
+}
+
+private final class DiscordCallbacks
+{
+	public static function onReady(request:cpp.RawConstPointer<DiscordUser>):Void
+	{
+		final user = cast (request[0].username, String);
+		final discriminator = cast (request[0].discriminator, String);
+
+		var message = '(Discord) Connected to User ';
+		if (discriminator != '0') //Old discriminators
+			message += '($user#$discriminator)';
+		else //New Discord IDs/Discriminator system
+			message += '($user)';
+
+		trace(message);
+		DiscordClient.changePresence();
+	}
+
+	public static function onError(errorCode:Int, message:cpp.ConstCharStar):Void
+	{
+		trace('Discord: Error ($errorCode: ${cast(message, String)})');
+	}
+
+	public static function onDisconnected(errorCode:Int, message:cpp.ConstCharStar):Void
+	{
+		trace('Discord: Disconnected ($errorCode: ${cast(message, String)})');
+	}
 }
 
 @:allow(backend.DiscordClient)
