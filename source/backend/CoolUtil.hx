@@ -3,6 +3,7 @@ package backend;
 import openfl.utils.Assets;
 import lime.utils.Assets as LimeAssets;
 
+@:keep
 class CoolUtil
 {
 	public static function checkForUpdates(url:String = null):String {

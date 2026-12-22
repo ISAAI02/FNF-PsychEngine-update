@@ -172,6 +172,13 @@
 	<haxedef name="HXCPP_CHECK_POINTER" if="CRASH_HANDLER" />
 	<haxedef name="HXCPP_STACK_LINE" if="CRASH_HANDLER" />
 	<haxedef name="HXCPP_STACK_TRACE" if="CRASH_HANDLER" />
+
+	<!--CPPIA Plugin System (C++ targets only)-->
+	<section if="cpp">
+		<define name="CPPIA_ALLOWED" />
+		<haxedef name="scriptable" />
+		<haxedef name="dll_export" value="export_classes.info" />
+	</section>
 	
 	<!--Disable deprecated warnings-->
 	<haxedef name='no-deprecation-warnings' />
@@ -181,10 +188,36 @@
 	<haxedef name="message.reporting" value="pretty" />
 
 	<!--Macro fixes-->
-	<haxeflag name="-dce" value="no" />
+	<haxeflag name="-dce" value="std" />
 	<haxeflag name="--macro" value="allowPackage('flash')" />
 	<haxeflag name="--macro" value="include('my.pack')" />
 	<haxeflag name="--macro" value="include('hxvlc')" if="VIDEOS_ALLOWED" />
+
+	<!--Selective DCE keep list for HScript and CPPIA plugins-->
+	<haxeflag name="--macro" value="keep('cpp.cppia.Host')" if="CPPIA_ALLOWED" />
+	<haxeflag name="--macro" value="keep('flixel.FlxG')" />
+	<haxeflag name="--macro" value="keep('flixel.FlxSprite')" />
+	<haxeflag name="--macro" value="keep('flixel.FlxCamera')" />
+	<haxeflag name="--macro" value="keep('flixel.FlxStrip')" />
+	<haxeflag name="--macro" value="keep('flixel.group.FlxGroup')" />
+	<haxeflag name="--macro" value="keep('flixel.text.FlxText')" />
+	<haxeflag name="--macro" value="keep('flixel.util.FlxColor')" />
+	<haxeflag name="--macro" value="keep('flixel.util.FlxTimer')" />
+	<haxeflag name="--macro" value="keep('flixel.tweens.FlxTween')" />
+	<haxeflag name="--macro" value="keep('flixel.tweens.FlxEase')" />
+	<haxeflag name="--macro" value="keep('flixel.math.FlxMath')" />
+	<haxeflag name="--macro" value="keep('flixel.addons.display.FlxRuntimeShader')" />
+	<haxeflag name="--macro" value="keep('openfl.display.BitmapData')" />
+	<haxeflag name="--macro" value="keep('openfl.filters.ShaderFilter')" />
+	<haxeflag name="--macro" value="keep('openfl.geom.ColorTransform')" />
+	<haxeflag name="--macro" value="keep('openfl.geom.Matrix')" />
+	<haxeflag name="--macro" value="keep('StringTools')" />
+	<haxeflag name="--macro" value="keep('Reflect')" />
+	<haxeflag name="--macro" value="keep('Type')" />
+	<haxeflag name="--macro" value="keep('haxe.Json')" />
+	<haxeflag name="--macro" value="keep('haxe.io.Bytes')" />
+	<haxeflag name="--macro" value="keep('sys.io.File')" />
+	<haxeflag name="--macro" value="keep('sys.FileSystem')" />
 
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
 

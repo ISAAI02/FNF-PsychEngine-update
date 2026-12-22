@@ -1,5 +1,6 @@
 package objects;
 
+@:keep
 class BGSprite extends FlxSprite
 {
 	private var idleAnim:String;

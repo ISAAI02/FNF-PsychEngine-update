@@ -23,6 +23,7 @@ import haxe.Json;
 import backend.Mods;
 #end
 
+@:keep
 @:access(openfl.display.BitmapData)
 class Paths
 {

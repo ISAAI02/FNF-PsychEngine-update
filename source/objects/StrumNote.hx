@@ -5,6 +5,7 @@ import backend.animation.PsychAnimationController;
 import shaders.RGBPalette;
 import shaders.RGBPalette.RGBShaderReference;
 
+@:keep
 class StrumNote extends FlxSprite
 {
 	public var rgbShader:RGBShaderReference;

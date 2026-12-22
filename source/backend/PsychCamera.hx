@@ -3,6 +3,7 @@ package backend;
 // PsychCamera handles followLerp based on elapsed
 // and stops camera from snapping at higher framerates
 
+@:keep
 class PsychCamera extends FlxCamera
 {
 	override public function update(elapsed:Float):Void

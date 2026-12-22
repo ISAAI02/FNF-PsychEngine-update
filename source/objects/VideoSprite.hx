@@ -6,6 +6,7 @@ import flixel.addons.display.FlxPieDial;
 import hxvlc.flixel.FlxVideoSprite;
 #end
 
+@:keep
 class VideoSprite extends FlxSpriteGroup {
 	#if VIDEOS_ALLOWED
 	public var finishCallback:Void->Void = null;

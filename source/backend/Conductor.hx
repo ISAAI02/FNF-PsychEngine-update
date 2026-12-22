@@ -11,6 +11,7 @@ typedef BPMChangeEvent =
 	@:optional var stepCrochet:Float;
 }
 
+@:keep
 class Conductor
 {
 	public static var bpm(default, set):Float = 100;

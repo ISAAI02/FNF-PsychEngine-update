@@ -71,6 +71,7 @@ import crowplexus.hscript.Printer;
  * "function eventEarlyTrigger" - Used for making your event start a few MILLISECONDS earlier
  * "function triggerEvent" - Called when the song hits your event's timestamp, this is probably what you were looking for
 **/
+@:keep
 class PlayState extends MusicBeatState
 {
 	public static var STRUM_X = 42;

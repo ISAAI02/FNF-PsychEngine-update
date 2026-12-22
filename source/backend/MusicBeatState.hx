@@ -3,6 +3,7 @@ package backend;
 import flixel.FlxState;
 import backend.PsychCamera;
 
+@:keep
 class MusicBeatState extends FlxState
 {
 	private var curSection:Int = 0;

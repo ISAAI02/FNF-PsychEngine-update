@@ -36,6 +36,7 @@ typedef NoteSplashData = {
  * 
  * If you want to make a custom note type, you should search for: "function set_noteType"
 **/
+@:keep
 class Note extends FlxSprite
 {
 	//This is needed for the hardcoded note types to appear on the Chart Editor,

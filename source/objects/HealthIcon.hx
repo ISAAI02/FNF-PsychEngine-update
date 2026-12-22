@@ -1,5 +1,6 @@
 package objects;
 
+@:keep
 class HealthIcon extends FlxSprite
 {
 	public var sprTracker:FlxSprite;

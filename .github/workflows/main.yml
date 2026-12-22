@@ -73,11 +73,19 @@ jobs:
         run: echo "${{github.run_id}}" > VERSION
       - name: Compile
         run: haxelib run lime build windows --app-version="4.0.0-${{ github.run_id}}"  -D officialBuild
+      - name: Copy export_classes.info to bin
+        run: Copy-Item -Path "export_classes.info" -Destination "export/release/windows/bin/export_classes.info" -Force
       - name: Publish Artifact
         uses: actions/upload-artifact@v4.3.4
         with:
           name: windowsBuild
           path: export/release/windows/bin
+      - name: Publish export_classes.info
+        uses: actions/upload-artifact@v4.3.4
+        with:
+          name: export-classes-info
+          path: export_classes.info
+          if-no-files-found: error
   buildMac:
     runs-on: macos-15
 

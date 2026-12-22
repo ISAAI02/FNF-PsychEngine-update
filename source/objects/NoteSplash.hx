@@ -27,6 +27,7 @@ typedef NoteSplashConfig = {
 	rgb:Array<Null<RGB>>
 }
 
+@:keep
 class NoteSplash extends FlxSprite
 {
 	public var rgbShader:PixelSplashShaderRef;
