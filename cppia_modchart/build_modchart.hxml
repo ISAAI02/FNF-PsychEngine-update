@@ -11,9 +11,7 @@
 -lib linc_luajit
 --macro allowPackage('flash')
 --remap flash:openfl
--D openfl
 -D openfl-native
--D lime
 -D lime-openfl
 -D lime-native
 -D lime-cffi
