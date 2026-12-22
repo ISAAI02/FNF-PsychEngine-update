@@ -28,6 +28,8 @@ class ModchartBridge extends FlxBasic
 		super();
 		// Safe performance defaults for 60/120+ FPS and mobile devices
 		Config.RENDER_ARROW_PATHS = false;
+		Config.OPTIMIZE_HOLDS = true;
+		Config.COLUMN_SPECIFIC_MODIFIERS = false;
 		manager = new Manager();
 	}
 

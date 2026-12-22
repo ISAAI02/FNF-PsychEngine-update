@@ -107,7 +107,7 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 			var rotation = quad;
 			var rotate = __dizzy != 0;
 
-			if (rotate)
+			if (rotate && visuals.angleY != 0)
 				rotation = ModchartUtil.rotate3DVector(quad, 0, visuals.angleY * __dizzy, 0);
 
 			if (visuals.skewX != 0 || visuals.skewY != 0) {
@@ -196,7 +196,8 @@ final class HoldRenderer extends BaseRenderer<FlxSprite> {
 
 		final HOLD_SUBDIVISIONS = Adapter.instance.getHoldSubdivisions(item);
 
-		updateIndices(HOLD_SUBDIVISIONS);
+		if (_indices == null || __lastHoldSubs != HOLD_SUBDIVISIONS)
+			updateIndices(HOLD_SUBDIVISIONS);
 
 		final player = Adapter.instance.getPlayerFromArrow(item);
 		final lane = Adapter.instance.getLaneFromArrow(item);

@@ -188,10 +188,10 @@ class CtxRenderer {
 				final point = FlxPoint.weak(camera.scroll.x * -item.parent.scrollFactor.x, camera.scroll.y * -item.parent.scrollFactor.y);
 
 				if (item.color != null)
-					dc.addTriangles(item.vertices.toFloatFlash(), item.indices.toIntFlash(), item.uvs.toFloatFlash(), emptyVec, point, cameraBounds,
+					dc.addTriangles(VectorUtil.toVerticesFlash(item.vertices), item.indices.toIntFlash(), VectorUtil.toUVsFlash(item.uvs), emptyVec, point, cameraBounds,
 						item.color);
 				else if (item.colors != null)
-					ModchartStorage.addGradientTriangles(dc, item.vertices.toFloatFlash(), item.indices.toIntFlash(), item.uvs.toFloatFlash(), point, cameraBounds, item.colors);
+					ModchartStorage.addGradientTriangles(dc, VectorUtil.toVerticesFlash(item.vertices), item.indices.toIntFlash(), VectorUtil.toUVsFlash(item.uvs), point, cameraBounds, item.colors);
 			}
 			i++;
 		}
