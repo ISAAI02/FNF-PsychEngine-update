@@ -56,6 +56,10 @@ jobs:
           mkdir -p cppia_modchart/deps
           git clone https://github.com/TheoDevelops/FunkinModchart.git cppia_modchart/deps/FunkinModchart
           git -C cppia_modchart/deps/FunkinModchart checkout f25bad05291666afde690d9285348880f2311781
+          rm -f cppia_modchart/deps/FunkinModchart/modchart/backend/graphics/CtxRenderer.hx
+          rm -f cppia_modchart/deps/FunkinModchart/modchart/backend/graphics/renderers/ArrowRenderer.hx
+          rm -f cppia_modchart/deps/FunkinModchart/modchart/backend/graphics/renderers/HoldRenderer.hx
+          rm -f cppia_modchart/deps/FunkinModchart/modchart/engine/PlayField.hx
 
       - name: Fetch export_classes.info
         env:
