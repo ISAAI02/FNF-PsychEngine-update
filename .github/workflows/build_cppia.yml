@@ -1,0 +1,73 @@
+name: Build CPPIA Plugin
+
+on:
+  workflow_dispatch:
+    inputs:
+      hxml_file:
+        description: 'HXML file inside cppia_template/'
+        required: false
+        default: 'build_test.hxml'
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  buildCppia:
+    name: Compile CPPIA Plugin
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Haxe 4.3.4
+        uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.4
+
+      - name: Install SDK Libraries
+        run: |
+          haxelib setup ~/haxelib
+          haxelib install lime 8.1.2 --quiet
+          haxelib install openfl 9.3.3 --quiet
+          haxelib install flixel 5.6.1 --quiet
+          haxelib install flixel-addons 3.2.2 --quiet
+          haxelib install hscript-iris 1.1.3 --quiet
+          haxelib install tjson 1.4.0 --quiet
+          haxelib set lime 8.1.2
+          haxelib set openfl 9.3.3
+          haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 768740a56b26aa0c072720e0d1236b94afe68e3e --quiet
+          haxelib git linc_luajit https://github.com/superpowers04/linc_luajit 1906c4a96f6bb6df66562b3f24c62f4c5bba14a7 --quiet
+
+      - name: Fetch export_classes.info
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f cppia_template/export_classes.info ]; then
+            echo "Using cppia_template/export_classes.info from repository."
+          else
+            ART_ID=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=export-classes-info&per_page=5" --jq '[.artifacts[] | select(.expired == false)][0].id')
+            if [ -z "$ART_ID" ] || [ "$ART_ID" = "null" ]; then
+              echo "Error: No valid export-classes-info artifact found and cppia_template/export_classes.info does not exist."
+              exit 1
+            fi
+            echo "Downloading export-classes-info artifact ID: $ART_ID"
+            gh api "repos/${{ github.repository }}/actions/artifacts/${ART_ID}/zip" > /tmp/export_classes.zip
+            unzip -o /tmp/export_classes.zip -d cppia_template/
+          fi
+          ls -lh cppia_template/export_classes.info
+
+      - name: Compile CPPIA
+        working-directory: cppia_template
+        run: |
+          haxe "${{ inputs.hxml_file || 'build_test.hxml' }}"
+          ls -lh TestPlugin.cppia
+
+      - name: Upload TestPlugin.cppia
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-plugin-cppia
+          path: cppia_template/TestPlugin.cppia
+          if-no-files-found: error

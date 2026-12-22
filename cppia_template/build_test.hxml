@@ -1,0 +1,16 @@
+-cp src
+-cp ../source
+-lib lime
+-lib openfl
+-lib flixel
+-lib flixel-addons
+--macro allowPackage('flash')
+-D MODS_ALLOWED
+-D LUA_ALLOWED
+-D HSCRIPT_ALLOWED
+-D CPPIA_ALLOWED
+-D dll_import=export_classes.info
+-D cppia
+-main CppiaEntry
+TestPlugin
+-cppia TestPlugin.cppia
