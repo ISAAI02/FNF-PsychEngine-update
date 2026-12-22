@@ -173,11 +173,10 @@
 	<haxedef name="HXCPP_STACK_LINE" if="CRASH_HANDLER" />
 	<haxedef name="HXCPP_STACK_TRACE" if="CRASH_HANDLER" />
 
-	<!--CPPIA Plugin System (C++ targets only)-->
+	<!--CPPIA Plugin System (C++ targets only; -D scriptable writes export_classes.info without MSVC LNK1189 dll_export overflow)-->
 	<section if="cpp">
 		<define name="CPPIA_ALLOWED" />
 		<haxedef name="scriptable" />
-		<haxedef name="dll_export" value="export_classes.info" />
 	</section>
 	
 	<!--Disable deprecated warnings-->
