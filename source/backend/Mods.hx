@@ -10,7 +10,6 @@ typedef ModsList = {
 	all:Array<String>
 };
 
-@:keep
 class Mods
 {
 	static public var currentModDirectory:String = '';

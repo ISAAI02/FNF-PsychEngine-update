@@ -38,7 +38,6 @@ typedef AnimArray = {
 	var offsets:Array<Int>;
 }
 
-@:keep
 class Character extends FlxSprite
 {
 	/**

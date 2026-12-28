@@ -2,7 +2,6 @@ package backend;
 
 import flixel.FlxSubState;
 
-@:keep
 class MusicBeatSubstate extends FlxSubState
 {
 	public function new()

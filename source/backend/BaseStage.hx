@@ -17,7 +17,6 @@ enum Countdown
 	START;
 }
 
-@:keep
 class BaseStage extends FlxBasic
 {
 	private var game(get, never):Dynamic;
