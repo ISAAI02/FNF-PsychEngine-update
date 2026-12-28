@@ -547,6 +547,13 @@ class CustomInterp extends crowplexus.hscript.Interp
 	}
 
 	override function fcall(o:Dynamic, funcToRun:String, args:Array<Dynamic>):Dynamic {
+		#if (flixel >= "6.0.0")
+		if (funcToRun == 'setFilters' && Std.isOfType(o, flixel.FlxCamera)) {
+			cast(o, flixel.FlxCamera).filters = (args != null && args.length > 0) ? args[0] : [];
+			return null;
+		}
+		#end
+
 		for (_using in usings) {
 			var v = _using.call(o, funcToRun, args);
 			if (v != null)
