@@ -76,9 +76,25 @@ import states.TitleState;
 	public var guitarHeroSustains:Bool = true;
 	public var discordRPC:Bool = true;
 	public var loadingScreen:Bool = true;
+	public var vsync:Bool = false;
 	public var language:String = 'en-US';
 }
 
+#if (cpp && windows)
+@:cppFileCode('
+#include <windows.h>
+typedef PROC (WINAPI *PFNWGLGETPROCADDRESSPROC)(LPCSTR);
+typedef BOOL (WINAPI *PFNWGLSWAPINTERVALEXTPROC)(int);
+static void _psych_setVSync(bool enabled) {
+	HMODULE glMod = GetModuleHandleA("opengl32.dll");
+	if (glMod == NULL) return;
+	PFNWGLGETPROCADDRESSPROC pGetProc = (PFNWGLGETPROCADDRESSPROC)GetProcAddress(glMod, "wglGetProcAddress");
+	if (pGetProc == NULL) return;
+	PFNWGLSWAPINTERVALEXTPROC pSwap = (PFNWGLSWAPINTERVALEXTPROC)pGetProc("wglSwapIntervalEXT");
+	if (pSwap != NULL) pSwap(enabled ? 1 : 0);
+}
+')
+#end
 class ClientPrefs {
 	public static var data:SaveVariables = {};
 	public static var defaultData:SaveVariables = {};
@@ -180,6 +196,8 @@ class ClientPrefs {
 		if(Main.fpsVar != null)
 			Main.fpsVar.visible = data.showFPS;
 
+		applyVSync(data.vsync);
+
 		#if (!html5 && !switch)
 		FlxG.autoPause = ClientPrefs.data.autoPause;
 
@@ -234,6 +252,19 @@ class ClientPrefs {
 			}
 			reloadVolumeKeys();
 		}
+	}
+
+	public static function applyVSync(enabled:Bool):Void
+	{
+		try
+		{
+			if(FlxG.stage != null && FlxG.stage.window != null && FlxG.stage.window.context != null && FlxG.stage.window.context.attributes != null)
+				FlxG.stage.window.context.attributes.vsync = enabled;
+		}
+		catch(_:Dynamic) {}
+		#if (cpp && windows)
+		untyped __cpp__('_psych_setVSync({0})', enabled);
+		#end
 	}
 
 	inline public static function getGameplaySetting(name:String, defaultValue:Dynamic = null, ?customDefaultValue:Bool = false):Dynamic

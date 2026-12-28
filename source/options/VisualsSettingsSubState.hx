@@ -128,6 +128,13 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 			BOOL);
 		addOption(option);
 		option.onChange = onChangeFPSCounter;
+
+		var option:Option = new Option('VSync',
+			'If checked, enables VSync to reduce screen tearing (may add slight input delay).',
+			'vsync',
+			BOOL);
+		addOption(option);
+		option.onChange = onChangeVSync;
 		#end
 		
 		var option:Option = new Option('Pause Music:',
@@ -292,6 +299,11 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 	{
 		if(Main.fpsVar != null)
 			Main.fpsVar.visible = ClientPrefs.data.showFPS;
+	}
+
+	function onChangeVSync()
+	{
+		ClientPrefs.applyVSync(ClientPrefs.data.vsync);
 	}
 	#end
 }
