@@ -472,7 +472,9 @@ class PsychUIInputText extends FlxSpriteGroup
 		if(textObj == null || !textObj.exists) return;
 
 		var textField = textObj.textField;
-		textField.setSelection(caretIndex, caretIndex);
+		var maxIdx:Int = (textField.text != null) ? textField.text.length : 0;
+		var safeCaret:Int = Std.int(Math.max(0, Math.min(maxIdx, caretIndex)));
+		textField.setSelection(safeCaret, safeCaret);
 		_caretTime = 0;
 		if(caret != null && caret.exists)
 		{
